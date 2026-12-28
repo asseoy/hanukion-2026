@@ -111,11 +111,11 @@ export async function initCars({ scene, camera, renderer, base = './', near = 15
     fetch(base + 'cars_info.json').then(r => r.json())]);
   const G = {}; gltf.scene.traverse(o => { if (o.isMesh) G[o.name] = o.geometry; });
   // v5: the Ferrari is the real F40 model the user downloaded (f40.glb, 57k tris), replacing the built 'sport' body; falls back to it if missing
-  try {
+  if (!touch) try {      // phones: the lighter cars (cars_hq) everywhere, about a fifth less to download
     const [fg, fi] = await Promise.all([loadGLB(new GLTFLoader(), base + 'f40_glb.json'), fetch(base + 'f40_info.json').then(r => r.json())]);
     fg.scene.traverse(o => { if (o.isMesh) G[o.name] = o.geometry; }); INFO.sport = fi; INFO.sport.f40 = true;
   } catch (e) { console.warn('f40', e); }
-  if (!/[?&]noreal/.test(location.search)) await Promise.all(Object.keys(REAL).map(async k => {
+  if (/[?&]real/.test(location.search)) await Promise.all(Object.keys(REAL).map(async k => {
     try {
       const [rg, ri] = await Promise.all([new Promise((res, rej) => new GLTFLoader().load(base + 'real/' + k + '.glb', res, undefined, rej)), fetch(base + 'real/' + k + '.json').then(r => r.json())]);
       rg.scene.traverse(o => { if (o.isMesh) G[o.name] = o.geometry; }); INFO[k] = ri; realOK[k] = true; if (!TYPES.includes(k)) TYPES.push(k);
@@ -127,7 +127,7 @@ export async function initCars({ scene, camera, renderer, base = './', near = 15
     const tl = new THREE.TextureLoader(), T_ = {}; await Promise.all(Object.keys(hi).map(async k => { const t = await tl.loadAsync(hqUrl('car_' + k + '.webp')); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; T_[k] = t; }));
     hg.scene.traverse(o => { if (o.isMesh) G[o.name] = o.geometry; }); for (const k in hi) { INFO[k] = hi[k]; HQ[k] = T_[k]; }
   } catch (e) { console.warn('hq cars', e); }
-  try {
+  if (!touch) try {
     const dr = new DRACOLoader(); dracoFrom(dr, DRACO); const gl = new GLTFLoader(); gl.setDRACOLoader(dr);
     const [rg, ri] = await Promise.all([loadGLB(gl, base + 'hq/cars_real_glb.json'), fetch(base + 'hq/cars_real.json').then(r => r.json())]);
     const tl = new THREE.TextureLoader(), T_ = {}; await Promise.all(Object.keys(ri).filter(k => ri[k].tex).map(async k => { const t = await tl.loadAsync(hqUrl('real_' + k + '.webp')); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; T_[k] = t; }));
