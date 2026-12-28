@@ -647,7 +647,7 @@ asset('glb', p => { loadB.style.width = Math.round(p * 100) + '%'; loadT.textCon
   const found = findTrees(g.scene);               // every crown blob -> a real tree in the same place (foliage.js); the blobs stay, invisible, for flying / clicking
   staticBatch(g.scene);
   scene.add(g.scene); tribeRoot = g.scene; shadowDirty(); for (const ms of [800, 3000, 8000]) setTimeout(shadowDirty, ms); 
-  const say = t => { loadT.textContent = t; }, T0 = performance.now(), prog = { f: 0, n: 8 }, tick = () => { prog.f++; loadB.style.width = Math.round(100 * prog.f / prog.n) + '%'; }; say('שותל את העצים…'); loadB.style.width = '4%';
+  const say = t => { loadT.textContent = t; }, T0 = performance.now(), prog = { f: 0, n: 7 }, tick = () => { prog.f++; loadB.style.width = Math.round(100 * prog.f / prog.n) + '%'; }; say('שותל את העצים…'); loadB.style.width = '4%';
   const job = p => p.catch(e => { console.warn('load', e); return null; }).finally(tick), imp = (f, k) => job(import(f).then(k));
   const navP = import('./walk.js').then(async W => { const nav = window.__nav = await W.loadNav(); walkUI(W, nav); return nav; });
   const jobs = [ job(texP),
@@ -655,7 +655,6 @@ asset('glb', p => { loadB.style.width = Math.round(p * 100) + '%'; loadT.textCon
     imp('./foliage.js', m => m.initFoliage({ root: g.scene, scene, camera, renderer, touch, found }).then(f => { window.__foliage = f; say('בונה את מתקני החנוכיון…'); })).then(() => { if (!window.__foliage) g.scene.traverse(o => { if (o.userData.hq) o.visible = true; }); }),
     imp('./hk.js', m => m.initHK({ scene, camera, renderer, touch }).then(H => { window.__hk = H; hkUI(H, m); say('מזמין את החניכים וההורים…'); })).then(() => { if (!window.__hk) document.getElementById('bHK').style.display = document.getElementById('bHKs').style.display = 'none'; }),
     imp('./town.js', m => m.initTown({ scene, camera, touch }).then(t => { window.__town = t; })),
-    imp('./cars.js', m => m.initCars({ scene, camera, renderer, touch }).then(t => { window.__traffic = t; })),
     imp('./people.js', async m => { const [nav, c] = await Promise.all([navP, fetch('hk/crowd.json').then(r => r.json())]); const P = await m.initPeople({ scene, camera, touch, nav, renderer, list: m.crowdList(c) }); window.__people = P; setShare(1); if (window.__hk && !__hk.on) P.set(false); }),
     job(new Promise(res => { const ms = []; g.scene.traverse(o => { if (o.isMesh) ms.push(o); }); const step = () => { const t = performance.now(); while (ms.length && performance.now() - t < 24) { const o = ms.pop(); try { o.geometry.computeBoundsTree(); } catch (e) {} } if (ms.length) setTimeout(step, 0); else res(); }; setTimeout(step, 100); })) ];
   const open_ = async () => { if (!loading) return; say('עוד שנייה…'); await new Promise(r => setTimeout(r, 30)); try { await warm(); } catch (e) { console.warn('warm', e); } loading = false; const L = document.getElementById('load'); if (L) L.remove(); console.log('ready', Math.round(performance.now() - T0), 'ms'); };
